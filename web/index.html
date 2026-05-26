@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>空调设备监控系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 50px;
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .logo {
+            margin-bottom: 30px;
+        }
+        
+        .logo h1 {
+            color: #333;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .logo p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .status-panel {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 40px;
+            text-align: left;
+        }
+        
+        .status-panel h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .status-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .status-label {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .status-value {
+            color: #333;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .status-value.online {
+            color: #10b981;
+        }
+        
+        .status-value.offline {
+            color: #ef4444;
+        }
+        
+        .dashboard-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .dashboard-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 40px 30px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+        
+        .dashboard-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+        
+        .dashboard-card p {
+            opacity: 0.9;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .card-button {
+            display: inline-block;
+            background: white;
+            color: #667eea;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .card-button:hover {
+            background: #f8f9fa;
+            transform: scale(1.05);
+        }
+        
+        .footer {
+            margin-top: 40px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            .logo h1 {
+                font-size: 2rem;
+            }
+            
+            .dashboard-links {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-card {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>空调设备监控系统</h1>
+            <p>工业设备实时监控与数据分析平台</p>
+        </div>
+        
+        <div class="status-panel">
+            <h2>系统状态</h2>
+            <div class="status-grid">
+                <div class="status-item">
+                    <div class="status-label">数据采集服务</div>
+                    <div class="status-value online" id="mqttStatus">运行中</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">API接口服务</div>
+                    <div class="status-value online" id="apiStatus">运行中</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">Web服务器</div>
+                    <div class="status-value online" id="webStatus">运行中</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">数据更新时间</div>
+                    <div class="status-value" id="updateTime">实时更新</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="dashboard-links">
+            <a href="kongtiao_simple.html" class="dashboard-card">
+                <div class="card-icon">📊</div>
+                <h3>简化版监控</h3>
+                <p>简洁直观的空调设备运行监控界面，包含温度、压力、状态等核心参数的实时曲线图。</p>
+                <div class="card-button">进入监控面板</div>
+            </a>
+            
+            <a href="kongtiao_dashboard.html" class="dashboard-card">
+                <div class="card-icon">📈</div>
+                <h3>完整版仪表盘</h3>
+                <p>功能完整的工业监控仪表盘，包含详细数据表格、多参数对比分析和历史数据查询。</p>
+                <div class="card-button">进入完整仪表盘</div>
+            </a>
+        </div>
+        
+        <div class="footer">
+            <p>系统版本: 1.0.0 | 服务地址: <span id="serverAddress">localhost:8000</span></p>
+            <p>数据源: MQTT服务器 (1.95.59.148:30818) | 数据库: SQLite</p>
+            <p>© 2026 工业设备监控系统 | <span id="apiLink"></span></p>
+        </div>
+    </div>
+
+    <script>
+        // 检查服务状态
+        async function checkServices() {
+            try {
+                // 检查Web服务
+                const webResponse = await fetch('/kongtiao_simple.html', { method: 'HEAD' });
+                document.getElementById('webStatus').textContent = webResponse.ok ? '运行中' : '异常';
+                document.getElementById('webStatus').className = webResponse.ok ? 'status-value online' : 'status-value offline';
+            } catch (e) {
+                document.getElementById('webStatus').textContent = '离线';
+                document.getElementById('webStatus').className = 'status-value offline';
+            }
+            
+            try {
+                // 检查API服务
+                const apiResponse = await fetch('/api/health');
+                if (apiResponse.ok) {
+                    document.getElementById('apiStatus').textContent = '运行中';
+                    document.getElementById('apiStatus').className = 'status-value online';
+                } else {
+                    document.getElementById('apiStatus').textContent = '异常';
+                    document.getElementById('apiStatus').className = 'status-value offline';
+                }
+            } catch (e) {
+                document.getElementById('apiStatus').textContent = '离线';
+                document.getElementById('apiStatus').className = 'status-value offline';
+            }
+            
+            // 更新服务器地址
+            document.getElementById('serverAddress').textContent = window.location.host;
+            
+            // 更新API链接
+            document.getElementById('apiLink').innerHTML = '<a href="/api/health" target="_blank">API状态</a>';
+            
+            // 更新时间
+            const now = new Date();
+            document.getElementById('updateTime').textContent = now.toLocaleTimeString('zh-CN');
+        }
+        
+        // 页面加载时检查
+        checkServices();
+        
+        // 每30秒更新一次状态
+        setInterval(checkServices, 30000);
+    </script>
+</body>
+</html>

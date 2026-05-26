@@ -1,0 +1,23 @@
+# Database files (large binary, should not be in git)
+*.db
+
+# Log files
+*.log
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Temp directory
+temp/
+
+# Error logs
+api_err*.txt
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
